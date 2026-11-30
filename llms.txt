@@ -1,0 +1,29 @@
+# klupt (npm)
+
+> Official JavaScript/TypeScript client for the Klupt API: Instagram followers and following lists in real newest-first order, plus profiles, posts, reels, stories and search. Zero dependencies, Node 18+, Bun, Deno, edge runtimes.
+
+Install: `npm install klupt`. Auth: API key in the `KLUPT_API_KEY` environment variable (server-side only). `kd_test_` keys return sample data and are not billed.
+
+```ts
+import { Klupt } from 'klupt';
+const klupt = new Klupt();
+const { data } = await klupt.following('nasa'); // data[0] = most recent follow
+for await (const u of klupt.followers.iterate('nasa', { limit: 100 })) console.log(u.username);
+```
+
+## Docs
+
+- [README](https://github.com/oxynlabs/klupt-js#readme): install, quickstart, pagination, errors, all methods
+- [AGENTS.md](https://github.com/oxynlabs/klupt-js/blob/main/AGENTS.md): rules for coding agents
+- [Klupt API docs](https://api.klupt.io/docs)
+- [OpenAPI 3.1](https://api.klupt.io/openapi.json)
+- [All API docs as one file](https://api.klupt.io/llms-full.txt)
+- [Pricing](https://api.klupt.io/pricing): from $2.00 per 1,000 credits; failed calls and cached answers are not billed
+- [MCP server](https://api.klupt.io/docs/mcp)
+
+## Examples
+
+- [Recent follows of a user](https://github.com/oxynlabs/klupt-js/blob/main/examples/recent-follows.ts)
+- [New followers since the last run](https://github.com/oxynlabs/klupt-js/blob/main/examples/new-followers-diff.ts)
+- [Export following to CSV](https://github.com/oxynlabs/klupt-js/blob/main/examples/export-following-csv.ts)
+- [Next.js route handler](https://github.com/oxynlabs/klupt-js/blob/main/examples/nextjs-route-handler/app/api/recent-follows/%5Busername%5D/route.ts)
