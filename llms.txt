@@ -1,6 +1,6 @@
 # klupt (npm)
 
-> Official JavaScript/TypeScript client for the Klupt API: Instagram followers and following lists in real newest-first order, plus profiles, posts, reels, stories and search. Zero dependencies, Node 18+, Bun, Deno, edge runtimes.
+> Official JavaScript/TypeScript client for the Klupt API: Instagram followers and following lists in real newest-first order, plus profiles, posts, reels, stories and search. Zero dependencies, Node 20+, Bun, Deno, edge runtimes.
 
 Install: `npm install klupt`. Auth: API key in the `KLUPT_API_KEY` environment variable (server-side only). `kd_test_` keys return sample data and are not billed.
 

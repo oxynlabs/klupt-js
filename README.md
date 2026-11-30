@@ -8,7 +8,7 @@ Official JavaScript client for the Klupt API: Instagram followers and following 
 
 - **Newest first:** `position: 1` is the most recent follow, on both followers and following. Every list says its order in `meta.order`.
 - **Typed:** full TypeScript types for every endpoint and response.
-- **Zero dependencies:** uses the global `fetch`. Node 18+, Bun, Deno, Cloudflare Workers, Vercel Edge.
+- **Zero dependencies:** uses the global `fetch`. Node 20+, Bun, Deno, Cloudflare Workers, Vercel Edge.
 - **Batteries included:** async iterators for pagination, retries with backoff that respect `Retry-After`, timeouts, typed errors, and what each call cost in `meta`.
 
 The Python client is [`klupt` on PyPI](https://github.com/oxynlabs/klupt-python).
