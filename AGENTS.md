@@ -27,8 +27,8 @@ const klupt = new Klupt(); // reads process.env.KLUPT_API_KEY
 // Who did @user follow most recently? position 1 = newest
 const { data, meta } = await klupt.following('natgeo');
 
-// Newest followers (25 a page)
-const { data: followers } = await klupt.followers('natgeo');
+// Newest followers (25 a page, 3 credits when newest first, else 1)
+const { data: followers } = await klupt.followers('natgeo', { strictOrder: true });
 
 // Walk pages lazily (stops fetching when you stop iterating)
 for await (const u of klupt.following.iterate('natgeo', { limit: 500 })) { /* ... */ }
@@ -59,7 +59,7 @@ Catch `KluptError` (or a subclass) and branch on `err.code`:
 
 ## Facts to get right
 
-- Lists are newest first (`meta.order === 'newest_first'`). Instagram shares no follow dates: to date follows, snapshot and compare.
+- Following lists are newest first when available; followers only when you pass `strictOrder: true`. Check `meta.order === 'newest_first'` on each page. Instagram shares no follow dates: to date follows, snapshot and compare.
 - An account missing from one call is not an unfollow; confirm over several calls.
 - Public accounts only.
 - Docs: https://api.klupt.io/docs · OpenAPI: https://api.klupt.io/openapi.json · All docs for LLMs: https://api.klupt.io/llms-full.txt

@@ -82,7 +82,7 @@ export interface SingleOptions extends RequestOptions, FreshOption {}
 export interface ListOptions extends RequestOptions, FreshOption, CursorOption {}
 export interface UserListOptions extends ListOptions, UserRefOption {}
 export interface FollowListOptions extends UserListOptions {
-  /** true: answer 503 order_unavailable (not billed) instead of a list that is not newest first. */
+  /** true: ask for newest-first order. Never causes an error: check `meta.order` on each page. */
   strictOrder?: boolean;
 }
 export interface ReelsOptions extends UserListOptions {
@@ -227,8 +227,8 @@ export class Klupt {
   }
 
   /**
-   * Followers, newest first: `position: 1` is the most recent follower. Up to 25 a page, 1 credit a page.
-   * `meta.order` says `newest_first` (or `unspecified` on a rare call; pass `strictOrder: true` to refuse those).
+   * Followers, up to 25 a page, 1 credit a page. Pass `strictOrder: true` to ask for newest first (`position: 1`
+   * is the most recent follower): a page that comes back newest first costs 3 credits. `meta.order` says which order it is in.
    */
   readonly followers: ListMethod<FollowItem, FollowListOptions> = this.list(
     (u) => `/users/${enc(u)}/followers`,

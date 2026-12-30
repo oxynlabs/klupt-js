@@ -184,7 +184,7 @@ export interface Meta {
   /** true when the answer came from the cache (cached answers are not billed). */
   cached: boolean;
   cache_age_seconds: number;
-  /** What this call cost: 1 credit (2 for a following page), 0 for a cache hit, sandbox keys and errors. */
+  /** What this call cost: 1 credit (2 for a following page, 3 for a followers page asked for and returned newest first), 0 for a cache hit, sandbox keys and errors. */
   credits_charged: number;
   credits_remaining: number;
   /** Present when part of credits_charged paid for looking up a username. Send the numeric id to skip it. */
