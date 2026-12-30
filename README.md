@@ -6,7 +6,7 @@
 
 Official JavaScript client for the Klupt API: Instagram followers and following lists in real newest-first order, plus profiles, posts, reels, stories and search.
 
-- **Newest first:** `position: 1` is the most recent follow, on both followers and following. Every list says its order in `meta.order`.
+- **Newest first:** `position: 1` is the most recent follow, on following and on followers you ask for with `strictOrder: true`. Every list says its order in `meta.order`.
 - **Typed:** full TypeScript types for every endpoint and response.
 - **Zero dependencies:** uses the global `fetch`. Node 20+, Bun, Deno, Cloudflare Workers, Vercel Edge.
 - **Batteries included:** async iterators for pagination, retries with backoff that respect `Retry-After`, timeouts, typed errors, and what each call cost in `meta`.
@@ -51,15 +51,15 @@ for (const user of data.slice(0, 10)) {
 // ...
 ```
 
-Newest followers work the same way:
+For newest followers, ask for them with `strictOrder: true`:
 
 ```ts
-const { data: newestFollowers } = await klupt.followers('natgeo'); // 25 a page, newest first
+const { data: newestFollowers } = await klupt.followers('natgeo', { strictOrder: true }); // 25 a page
 ```
 
 Instagram does not share follow dates with anyone. To know *when* a follow happened, save the first page on a schedule and compare: see [`examples/new-followers-diff.ts`](examples/new-followers-diff.ts). An account missing from a single call is not an unfollow (a page can come back one row short); confirm over several calls before acting on it.
 
-Want only newest-first answers? Pass `strictOrder: true`: on the rare call where only another order is available you get `503 order_unavailable` (not billed) instead of a list in a different order.
+Without `strictOrder: true`, a followers page comes in no set order and costs 1 credit. With it, a page that comes back newest first costs 3 credits, and a page in any other order still costs 1. It never causes an error, but newest first is not guaranteed on every call, so check `meta.order` on each page.
 
 ## Pagination
 
@@ -115,7 +115,7 @@ try {
 | `PermissionDeniedError` | 403 | `private_account`, `account_not_approved`, `ip_not_allowed` |
 | `NotFoundError` | 404 | `user_not_found` |
 | `RateLimitError` | 429 | `rate_limited`, `concurrency_limited`, `key_quota_exceeded` |
-| `ServerError` | 5xx | `upstream_unavailable`, `service_busy`, `order_unavailable`, `upstream_timeout` |
+| `ServerError` | 5xx | `upstream_unavailable`, `service_busy`, `upstream_timeout` |
 | `KluptConnectionError` | none | `connection_error` (network) |
 | `KluptTimeoutError` | none | `timeout` |
 
@@ -169,7 +169,7 @@ The API key is a secret that spends your credits. Call the API from your backend
 | `profile(user)` | `GET /v1/users/{user}` | `Profile` |
 | `profileByUsername(username)` | `GET /v1/users/by-username/{username}` | `Profile` |
 | `profileById(id)` | `GET /v1/users/by-id/{id}` | `Profile` |
-| `followers(user)` | `GET /v1/users/{user}/followers` | page of `FollowItem`, newest first |
+| `followers(user)` | `GET /v1/users/{user}/followers` | page of `FollowItem`, newest first with `strictOrder: true` |
 | `following(user)` | `GET /v1/users/{user}/following` | page of `FollowItem`, newest first |
 | `posts(user)` | `GET /v1/users/{user}/posts` | page of `Post` |
 | `reels(user, { sort })` | `GET /v1/users/{user}/reels` | page of `Media` |
@@ -207,7 +207,7 @@ Every list method also has `.iterate()` and `.pages()`. `user` is a username (`"
 
 ## Pricing
 
-From $2.00 per 1,000 credits, pay as you go: 1 credit per successful call, 2 for a following page of up to about 200 accounts. Failed calls and cached answers are not billed, and every answer shows its cost in `meta.credits_charged`. See [api.klupt.io/pricing](https://api.klupt.io/pricing).
+From $2.00 per 1,000 credits, pay as you go: 1 credit per successful call, 2 for a following page of up to about 200 accounts, 3 for a followers page you ask for newest first and get newest first. Failed calls and cached answers are not billed, and every answer shows its cost in `meta.credits_charged`. See [api.klupt.io/pricing](https://api.klupt.io/pricing).
 
 ## MCP server for AI assistants
 

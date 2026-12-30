@@ -5,7 +5,7 @@
  *
  * Instagram does not share follow dates, so we save the newest followers to a
  * file and compare on the next run (run it on a schedule, e.g. hourly).
- * Followers come newest first, so the first pages hold every new follower.
+ * We ask for newest first, so the first pages hold every new follower (3 credits a page).
  */
 import { readFile, writeFile } from 'node:fs/promises';
 import { Klupt } from 'klupt';
@@ -16,7 +16,13 @@ const klupt = new Klupt();
 
 // The newest 100 followers (4 pages of 25). Raise the limit for busy accounts.
 const latest: string[] = [];
-for await (const user of klupt.followers.iterate(username, { limit: 100 })) latest.push(user.username);
+for await (const page of klupt.followers.pages(username, { strictOrder: true, maxPages: 4 })) {
+  if (page.meta.order !== 'newest_first') {
+    console.log('This list did not come back newest first. Nothing saved: run again later.');
+    process.exit(1);
+  }
+  latest.push(...page.data.map((user) => user.username));
+}
 
 let previous: string[] | null = null;
 try {
